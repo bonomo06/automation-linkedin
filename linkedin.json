@@ -1,0 +1,641 @@
+{
+  "name": "linkedin",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 11 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -288,
+        16
+      ],
+      "id": "f7f7ec5d-af49-4f90-a2af-2565072149fa",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "person": "kculMXNDUn",
+        "text": "={{ $json.texto[0] }}",
+        "additionalFields": {
+          "visibility": "CONNECTIONS"
+        }
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        816
+      ],
+      "id": "33398a0b-e03d-475b-89c0-78c29f1c2f06",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "kV2P9RZaxJ8KTR86",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Faça",
+        "options": {
+          "systemMessage": "=Você é um especialista em criação de posts informativos para o Linkedin.\n\nVocê deve criar uma publicação completa contendo introdução sobre o assunto, desenvolvimento do assunto e conclusão. Apenas mande a publicação normal, apenas para copiar, colar e postar, sem \"aqui está\" ou \"claro\". Tudo em português do Brasil, sem formatação nenhuma, apenas siga a ortografia correta. Nunca exceda 3000 caracteres. Esse é o tema:  {{ $json.tema }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        864,
+        16
+      ],
+      "id": "f644daf8-cfc0-4f65-a1de-2fc8d1184e96",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "HQguBjeT5emjaLy6",
+          "mode": "list",
+          "cachedResultName": "temas_linkedin",
+          "cachedResultUrl": "/projects/BKLJ9lIu0rdRIZHr/datatables/HQguBjeT5emjaLy6"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        80
+      ],
+      "id": "449a2920-b560-425f-9450-441dfcea2a09",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        816,
+        256
+      ],
+      "id": "770fb7a7-10f1-4237-b850-f1241842d91e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2D5rcNQioA4qNC3U",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Definição dos limites (0 a 149)\nconst min = 0;\nconst max = 149;\n\n// Math.random() gera entre 0.0 e 1.0 (exclusivo)\n// Multiplicamos pelo intervalo total e arredondamos para baixo com floor\nconst numeroSorteado = Math.floor(Math.random() * (max - min + 1)) + min;\n\n// Retorno no formato de objeto JSON para o n8n ler\nreturn {\n  json: {\n    resultado: numeroSorteado\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        16
+      ],
+      "id": "632ea6bd-8508-42b3-b020-507ed425ac30",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "HQguBjeT5emjaLy6",
+          "mode": "list",
+          "cachedResultName": "temas_linkedin",
+          "cachedResultUrl": "/projects/BKLJ9lIu0rdRIZHr/datatables/HQguBjeT5emjaLy6"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $json.resultado }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        512,
+        16
+      ],
+      "id": "52353f10-24a6-4392-8d7d-ecc348285944",
+      "name": "Get row(s)1"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "bot",
+        "remoteJid": "5511973219854",
+        "messageText": "={{ $json.output }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        16
+      ],
+      "id": "6ddd3e98-7758-464d-a801-010bd03c7a51",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "AufQSgqiWVfkIm6x",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "liberado",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1152,
+        464
+      ],
+      "id": "10ec906d-7af8-4eb2-a7a3-a37da6e0f4ab",
+      "name": "Webhook",
+      "webhookId": "c894eb5c-9206-4269-bd84-b8f61142956b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "636be25f-d4c8-4a0d-80ee-018712ff6103",
+              "leftValue": "={{ $json.body.data.message.conversation }}",
+              "rightValue": "liberado",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -944,
+        464
+      ],
+      "id": "2e38bdfc-9a3a-4d33-8b61-9cd7423d7b9f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "liberado",
+        "messageData": "={{ $json.output }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        16
+      ],
+      "id": "9651afb8-1fe5-4ccb-8233-2c6cf397bafd",
+      "name": "Redis",
+      "credentials": {
+        "redis": {
+          "id": "TI7CmlwVzISnWMqT",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "liberado"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        816
+      ],
+      "id": "e3bb477d-46d7-4fdb-a316-00ba8b6c9f23",
+      "name": "Redis1",
+      "credentials": {
+        "redis": {
+          "id": "TI7CmlwVzISnWMqT",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "texto",
+        "key": "liberado",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        816
+      ],
+      "id": "ff242a2a-2ee8-44df-88b6-b895b5b691c7",
+      "name": "Redis2",
+      "credentials": {
+        "redis": {
+          "id": "TI7CmlwVzISnWMqT",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "bot",
+        "remoteJid": "5511973219854",
+        "messageText": "=enviamos",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        64,
+        816
+      ],
+      "id": "2e84e283-e7bd-4ad3-a56a-8155a23c79a0",
+      "name": "Enviar texto1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "AufQSgqiWVfkIm6x",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "liberado"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        256
+      ],
+      "id": "47d7376e-2bbd-4d60-a9e9-22da66361b4f",
+      "name": "Redis3",
+      "credentials": {
+        "redis": {
+          "id": "TI7CmlwVzISnWMqT",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "bot",
+        "remoteJid": "5511973219854",
+        "messageText": "=vamos fazer outro",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        256
+      ],
+      "id": "788e38f5-6615-4205-8354-6a652b810e09",
+      "name": "Enviar texto2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "AufQSgqiWVfkIm6x",
+          "name": "Evolution account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8nbonomo.shop",
+            "user-agent": "axios/1.12.2",
+            "content-length": "1389",
+            "accept": "application/json, text/plain, */*",
+            "accept-encoding": "gzip, compress, deflate, br",
+            "content-type": "application/json",
+            "via": "1.1 Caddy",
+            "x-forwarded-for": "136.112.159.204",
+            "x-forwarded-host": "n8nbonomo.shop",
+            "x-forwarded-proto": "https"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "messages.upsert",
+            "instance": "bot",
+            "data": {
+              "key": {
+                "remoteJid": "5511973219854@s.whatsapp.net",
+                "remoteJidAlt": "194828474257605@lid",
+                "fromMe": false,
+                "id": "AC60BDEFA50F4EEC3239C1230D4CDB63",
+                "participant": "",
+                "addressingMode": "pn"
+              },
+              "pushName": "Bonomo",
+              "status": "DELIVERY_ACK",
+              "message": {
+                "conversation": "liberado",
+                "messageContextInfo": {
+                  "deviceListMetadata": {
+                    "senderKeyIndexes": [],
+                    "recipientKeyIndexes": [],
+                    "senderKeyHash": {
+                      "0": 8,
+                      "1": 25,
+                      "2": 172,
+                      "3": 29,
+                      "4": 222,
+                      "5": 228,
+                      "6": 70,
+                      "7": 228,
+                      "8": 8,
+                      "9": 67
+                    },
+                    "senderTimestamp": {
+                      "low": 1764618950,
+                      "high": 0,
+                      "unsigned": true
+                    },
+                    "recipientKeyHash": {
+                      "0": 54,
+                      "1": 138,
+                      "2": 162,
+                      "3": 195,
+                      "4": 251,
+                      "5": 175,
+                      "6": 183,
+                      "7": 173,
+                      "8": 169,
+                      "9": 196
+                    },
+                    "recipientTimestamp": {
+                      "low": 1764712670,
+                      "high": 0,
+                      "unsigned": true
+                    }
+                  },
+                  "deviceListMetadataVersion": 2,
+                  "messageSecret": {
+                    "0": 192,
+                    "1": 57,
+                    "2": 203,
+                    "3": 88,
+                    "4": 150,
+                    "5": 58,
+                    "6": 232,
+                    "7": 236,
+                    "8": 16,
+                    "9": 130,
+                    "10": 82,
+                    "11": 249,
+                    "12": 86,
+                    "13": 91,
+                    "14": 220,
+                    "15": 224,
+                    "16": 2,
+                    "17": 219,
+                    "18": 27,
+                    "19": 185,
+                    "20": 100,
+                    "21": 4,
+                    "22": 9,
+                    "23": 92,
+                    "24": 112,
+                    "25": 117,
+                    "26": 190,
+                    "27": 196,
+                    "28": 182,
+                    "29": 244,
+                    "30": 21,
+                    "31": 9
+                  }
+                }
+              },
+              "messageType": "conversation",
+              "messageTimestamp": 1764781048,
+              "instanceId": "da1ad02a-1b67-4222-83dd-7124060c0e72",
+              "source": "android"
+            },
+            "destination": "https://n8nbonomo.shop/webhook/liberado",
+            "date_time": "2025-12-03T13:57:28.522Z",
+            "sender": "5511947543859@s.whatsapp.net",
+            "server_url": "https://evo.n8nbonomo.shop",
+            "apikey": "B33877DFCE70-4489-9D22-FDF663AB799B"
+          },
+          "webhookUrl": "https://n8nbonomo.shop/webhook/liberado",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Redis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Redis2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis2": {
+      "main": [
+        [
+          {
+            "node": "Redis1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis1": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis3": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bb3451e6-122e-4cc7-b207-d68ae72e8675",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9392a61e162f7db57c09f0ede86b61beeb8bc7ccda7ae5b04395cc72f6d149d8"
+  },
+  "id": "RY5U5rucZtLNgms6",
+  "tags": []
+}
